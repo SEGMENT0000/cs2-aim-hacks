@@ -1,0 +1,30 @@
+# Build output (regenerates with one MSBuild command — never push)
+x64/
+aim/
+*.obj
+*.ilk
+*.pdb
+*.tlog
+*.recipe
+*.lastbuildstate
+*.ini
+
+# History / experiments (local only)
+archive_*/
+
+# Fresh dumps (regenerate with cs2-dumper.exe after every patch — 10MB, stale on arrival)
+output/
+
+# Third-party UI lib (clone from https://github.com/ocornut/imgui instead)
+# NOTE: uncomment the line below if you prefer fetching imgui at build time.
+# imgui/
+
+# Dumper binary (re-download from https://github.com/a2x/cs2-dumper if needed)
+# NOTE: keep cs2-dumper.exe pushed ONLY if you want one-click setup.
+# cs2-dumper.exe
+cs2-dumper.log
+
+# OS / editor junk
+.vs/
+Desktop.ini
+Thumbs.db
