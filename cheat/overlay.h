@@ -22,7 +22,7 @@ struct Overlay {
     IDXGISwapChain* swap = nullptr;
     ID3D11RenderTargetView* rtv = nullptr;
     int scrW = 0, scrH = 0;
-    bool showMenu = true;
+    bool showMenu = false;   // starts hidden; Right-Ctrl opens it
     bool rcPrev = false;
     bool aimOn = true;
     bool f7Prev = false;
@@ -81,6 +81,9 @@ struct Overlay {
         return true;
     }
 
+    // Global overlay: always on screen, toggles work anywhere.
+    // The AIM itself only pulls inside CS2 (AimTick checks focus),
+    // so tabbing out is safe — menu just stays where you left it.
     void PollToggleKey() {
         bool rc = (GetAsyncKeyState(VK_RCONTROL) & 0x8000) != 0;
         if (rc && !rcPrev) showMenu = !showMenu;
@@ -120,23 +123,23 @@ struct Overlay {
 
 inline void StyleBest() {
     ImGuiStyle& s = ImGui::GetStyle();
-    s.WindowRounding = 16.0f;
-    s.ChildRounding = 12.0f;
-    s.FrameRounding = 10.0f;
-    s.GrabRounding = 10.0f;
-    s.PopupRounding = 12.0f;
-    s.ScrollbarRounding = 10.0f;
-    s.WindowPadding = ImVec2(22, 18);
-    s.FramePadding = ImVec2(12, 8);
-    s.ItemSpacing = ImVec2(12, 10);
+    s.WindowRounding = 8.0f;
+    s.ChildRounding = 6.0f;
+    s.FrameRounding = 5.0f;
+    s.GrabRounding = 5.0f;
+    s.PopupRounding = 6.0f;
+    s.ScrollbarRounding = 6.0f;
+    s.WindowPadding = ImVec2(14, 12);
+    s.FramePadding = ImVec2(8, 5);
+    s.ItemSpacing = ImVec2(8, 7);
     s.WindowBorderSize = 1.0f;
     s.FrameBorderSize = 0.0f;
     ImVec4* c = s.Colors;
-    // near-black glass + cyan accent, warm amber warn
-    c[ImGuiCol_WindowBg] = ImVec4(0.045f, 0.055f, 0.075f, 0.97f);
+    // quiet dark panel, single cyan accent
+    c[ImGuiCol_WindowBg] = ImVec4(0.05f, 0.06f, 0.08f, 0.96f);
     c[ImGuiCol_ChildBg] = ImVec4(0.07f, 0.085f, 0.11f, 1.0f);
-    c[ImGuiCol_TitleBg] = ImVec4(0.045f, 0.055f, 0.075f, 0.0f);
-    c[ImGuiCol_TitleBgActive] = ImVec4(0.045f, 0.055f, 0.075f, 0.0f);
+    c[ImGuiCol_TitleBg] = ImVec4(0.05f, 0.06f, 0.08f, 0.0f);
+    c[ImGuiCol_TitleBgActive] = ImVec4(0.05f, 0.06f, 0.08f, 0.0f);
     c[ImGuiCol_FrameBg] = ImVec4(0.10f, 0.12f, 0.16f, 1.0f);
     c[ImGuiCol_FrameBgHovered] = ImVec4(0.14f, 0.17f, 0.23f, 1.0f);
     c[ImGuiCol_FrameBgActive] = ImVec4(0.17f, 0.21f, 0.29f, 1.0f);
@@ -148,101 +151,64 @@ inline void StyleBest() {
     c[ImGuiCol_CheckMark] = ImVec4(0.20f, 0.90f, 1.00f, 1.0f);
     c[ImGuiCol_Header] = ImVec4(0.10f, 0.35f, 0.48f, 1.0f);
     c[ImGuiCol_HeaderHovered] = ImVec4(0.14f, 0.48f, 0.62f, 1.0f);
-    c[ImGuiCol_Text] = ImVec4(0.90f, 0.93f, 0.96f, 1.0f);
+    c[ImGuiCol_Text] = ImVec4(0.88f, 0.91f, 0.94f, 1.0f);
     c[ImGuiCol_TextDisabled] = ImVec4(0.50f, 0.54f, 0.60f, 1.0f);
-    c[ImGuiCol_Border] = ImVec4(0.20f, 0.55f, 0.70f, 0.35f);
-    c[ImGuiCol_Separator] = ImVec4(0.20f, 0.55f, 0.70f, 0.30f);
-}
-
-inline void StatusPill(bool on, const char* onTxt, const char* offTxt) {
-    float t = (float)ImGui::GetTime();
-    float pulse = 0.65f + 0.35f * sinf(t * 3.2f);
-    ImVec2 p = ImGui::GetCursorScreenPos();
-    ImDrawList* dl = ImGui::GetWindowDrawList();
-    ImVec2 sz(ImGui::GetContentRegionAvail().x, 34);
-    ImU32 bg = on ? IM_COL32(10, 70, 60, 255) : IM_COL32(80, 28, 30, 255);
-    ImU32 edge = on ? IM_COL32(40, (int)(200 * pulse + 55), 150, 255) : IM_COL32(200, 90, 90, 160);
-    dl->AddRectFilled(p, ImVec2(p.x + sz.x, p.y + sz.y), bg, 10.0f);
-    dl->AddRect(p, ImVec2(p.x + sz.x, p.y + sz.y), edge, 10.0f, 0, 2.0f);
-    ImGui::Dummy(sz);
-    ImVec2 tp(p.x + 14, p.y + 8);
-    dl->AddText(tp, IM_COL32(235, 245, 250, 255), on ? onTxt : offTxt);
+    c[ImGuiCol_Border] = ImVec4(0.20f, 0.55f, 0.70f, 0.30f);
+    c[ImGuiCol_Separator] = ImVec4(0.20f, 0.55f, 0.70f, 0.25f);
 }
 
 inline void DrawMenu(AimConfig& cfg, bool aimOn, bool autoFire, int visCount, int skipCount) {
-    ImGui::SetNextWindowSize(ImVec2(460, 0), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(300, 0), ImGuiCond_FirstUseEver);
     ImGui::Begin("##aimroot", nullptr,
         ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_AlwaysAutoResize);
 
-    // header: custom title row (no OS title bar)
-    float t = (float)ImGui::GetTime();
-    float glow = 0.5f + 0.5f * sinf(t * 2.0f);
-    ImDrawList* dl = ImGui::GetWindowDrawList();
-    ImVec2 hp = ImGui::GetCursorScreenPos();
-    dl->AddText(ImVec2(hp.x, hp.y), IM_COL32(120, 220, 255, 255), "RHYS // AIM");
-    ImVec2 sp = ImVec2(hp.x, hp.y + 24);
-    dl->AddLine(sp, ImVec2(sp.x + 120 + 60 * glow, sp.y), IM_COL32(60, 180, 230, 200), 2.0f);
-    ImGui::Dummy(ImVec2(10, 30));
-    ImGui::TextDisabled("right-ctrl menu  ·  F7 aim  ·  F6 autofire");
-    ImGui::Spacing();
-
-    StatusPill(aimOn, "AIM LIVE — pulling inside circle   (F7: off)", "AIM OFF — legit mode   (F7: on)");
-    ImGui::Spacing();
-    StatusPill(autoFire, "AUTOFIRE ON — fires when locked   (F6: off)", "AUTOFIRE OFF   (F6: on)");
-    ImGui::Spacing();
-    // Live debug: what the cheat sees RIGHT NOW.
-    if (visCount > 0) {
+    // one-line status: green live, red off
+    if (aimOn) {
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.45f, 1.0f, 0.55f, 1.0f));
-        ImGui::Text("eyes: %d visible enemy  |  %d hidden", visCount, skipCount);
+        ImGui::Text("AIM ON  (F7)");
     } else {
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.55f, 0.45f, 1.0f));
-        ImGui::Text("eyes: 0 visible  (%d hidden) — look AT an enemy", skipCount);
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.45f, 0.45f, 1.0f));
+        ImGui::Text("AIM OFF  (F7)");
     }
     ImGui::PopStyleColor();
+
+    if (visCount > 0) {
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.45f, 1.0f, 0.55f, 1.0f));
+        ImGui::Text("eyes: %d visible", visCount);
+    } else {
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.65f, 0.65f, 0.65f, 1.0f));
+        ImGui::Text("eyes: 0 — look at an enemy");
+    }
+    ImGui::PopStyleColor();
+    (void)skipCount;
     ImGui::Spacing();
     ImGui::Separator();
+
+    ImGui::SliderInt("grab range", &cfg.fovPx, 30, 400);
+    ImGui::TextDisabled("how far from your crosshair it grabs someone");
+    ImGui::SliderFloat("smoothness", &cfg.smooth, 1.0f, 20.0f);
+    ImGui::TextDisabled("low = fast + obvious, high = slow + looks human");
+    ImGui::SliderFloat("lock strength", &cfg.snap, 0.0f, 1.0f);
+    ImGui::TextDisabled("0 = gentle pull, 1 = snaps straight on");
+    ImGui::SliderInt("aim height", &cfg.boneHeight, 40, 75);
+    ImGui::TextDisabled("where on the body it aims (60 = head)");
+    ImGui::Checkbox("only aim while I'm shooting", &cfg.fireMode);
+    ImGui::TextDisabled("hold LEFT-CLICK and it sticks to the enemy");
+    ImGui::Checkbox("auto-shoot for me (F6)", &cfg.autoFire);
+
+    if (cfg.autoFire) {
+        ImGui::SliderInt("time between shots", &cfg.fireDelayMs, 60, 400);
+        ImGui::TextDisabled("bigger = calmer, smaller = spicier");
+        ImGui::SliderInt("how close before shooting", &cfg.fireRadiusPx, 4, 30);
+        ImGui::TextDisabled("only shoots when locked on this tight");
+    }
     ImGui::Spacing();
 
-    ImGui::Text("Reach");
-    ImGui::TextDisabled("how far it grabs — small stays innocent");
-    ImGui::SliderInt("##circle", &cfg.fovPx, 30, 400);
-
-    ImGui::Text("Glide");
-    ImGui::TextDisabled("low = fast + snappy · high = slow + human");
-    ImGui::SliderFloat("##glide", &cfg.smooth, 1.0f, 20.0f);
-
-    ImGui::Text("Snap");
-    ImGui::TextDisabled("0 = gentle drift · 1 = instant lock");
-    ImGui::SliderFloat("##snap", &cfg.snap, 0.0f, 1.0f);
-
-    ImGui::Text("Height");
-    ImGui::TextDisabled("55 neck · 60 head");
-    ImGui::SliderInt("##height", &cfg.boneHeight, 40, 75);
-    ImGui::Spacing();
-    ImGui::Checkbox("FIRE-MODE: aim only while firing (Mouse1 held)", &cfg.fireMode);
-    ImGui::TextDisabled("off = always pulls · on = sprays stick to enemy");
-
-    ImGui::Spacing();
-    ImGui::Separator();
-    ImGui::Spacing();
-
-    ImGui::Text("AUTOFIRE");
-    ImGui::TextDisabled("clicks only when locked tight on a visible enemy");
-    ImGui::SliderInt("##firedelay", &cfg.fireDelayMs, 60, 400);
-    ImGui::TextDisabled("delay ms — 120 human · 60 spicy");
-    ImGui::SliderInt("##fireradius", &cfg.fireRadiusPx, 4, 30);
-    ImGui::TextDisabled("lock radius px — smaller = surer shots");
-    ImGui::Spacing();
-
-    if (ImGui::Button("RESET ALL TO DEFAULTS", ImVec2(ImGui::GetContentRegionAvail().x, 36))) {
+    if (ImGui::Button("reset everything", ImVec2(ImGui::GetContentRegionAvail().x, 28))) {
         bool keepFire = cfg.autoFire;
         AimDefaults(cfg);
         cfg.autoFire = keepFire;
     }
-    ImGui::TextDisabled("reset tunes aim — never touches on/off");
-
-    ImGui::Spacing();
-    ImGui::Separator();
-    ImGui::TextDisabled("CS2 focused only · tab out sleeps · external, no injection · visible enemies only");
+    ImGui::TextDisabled("Right-Ctrl = menu, F7 = aim on/off");
     ImGui::End();
 }

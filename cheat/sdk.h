@@ -1,16 +1,16 @@
 #pragma once
 #include <cstdint>
 
-// Bound to output/offsets.json + client_dll.json dumped 2026-09-23.
+// Bound to output/offsets.json + client_dll.json dumped 2026-09-24.
 // Re-run cs2-dumper.exe after each CS2 patch and refresh values here.
 namespace sdk {
     // client.dll offsets (from output/offsets.json)
-    constexpr uintptr_t dwEntityList           = 40960056;  // 0x2710038
-    constexpr uintptr_t dwLocalPlayerPawn      = 39171480;  // 0x255B598
-    constexpr uintptr_t dwLocalPlayerController= 39003352;  // 0x25324D8
-    constexpr uintptr_t dwViewMatrix           = 39192800;  // 0x25608E0
-    constexpr uintptr_t dwViewAngles           = 39260424;  // 0x2571108
-    constexpr uintptr_t dwCSGOInput            = 39258752;  // 0x2570A80
+    constexpr uintptr_t dwEntityList           = 40964168;  // 0x2711048
+    constexpr uintptr_t dwLocalPlayerPawn      = 39175592;  // 0x255C5A8
+    constexpr uintptr_t dwLocalPlayerController= 39007448;  // 0x25334D8
+    constexpr uintptr_t dwViewMatrix           = 39196912;  // 0x25618F0
+    constexpr uintptr_t dwViewAngles           = 39264536;  // 0x2572118
+    constexpr uintptr_t dwCSGOInput            = 39262864;  // 0x2571A90
 
     // CCSPlayerController fields (from output/client_dll.json)
     constexpr uintptr_t m_hPlayerPawn          = 2348;  // CHandle -> pawn

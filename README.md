@@ -1,10 +1,16 @@
 # RHYS AIM — README (for my girl)
 
-## KEYS (only 3, nothing else)
+## KEYS (only 3, work anywhere)
 - **Right-Ctrl** = show/hide menu
 - **F7** = aim ON/OFF (OFF = legit mode, nothing moves)
 - **F6** = autofire ON/OFF (fires when locked tight on visible enemy)
-- Menu checkbox **FIRE-MODE** = aim only while holding Mouse1 (spray transfer)
+- Menu checkbox **fire-mode** = aim only while holding Mouse1 (spray transfer)
+
+## BEHAVIOR
+- Overlay is global, always on top. The AIM itself only pulls while
+  CS2 is focused — tab out and your cursor is untouched.
+- Menu starts **hidden**. `eyes: N visible` = locking.
+  `eyes: 0` = look AT an enemy.
 
 ## RUN
 1. Start CS2, join a match.

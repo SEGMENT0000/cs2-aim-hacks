@@ -34,17 +34,14 @@ int main() {
             continue;
         }
         ov.BeginFrame();
-        // Live eyes: count visible vs hidden for the menu readout.
-        int visCount = 0, skipCount = 0;
-        {
-            int lt = 0;
-            auto ps = GetPlayers(mem, lt, &skipCount);
-            visCount = (int)ps.size();
-        }
-        if (ov.showMenu) DrawMenu(cfg, ov.aimOn, ov.autoFire, visCount, skipCount);
+        // Single scan per frame, shared by the menu readout + the aim.
+        int localTeam = 0, skipCount = 0;
+        auto players = GetPlayers(mem, localTeam, &skipCount);
+        ViewMatrix vm = mem.Read<ViewMatrix>(mem.clientBase + sdk::dwViewMatrix);
+        if (ov.showMenu) DrawMenu(cfg, ov.aimOn, ov.autoFire, (int)players.size(), skipCount);
         ov.EndFrame();
         cfg.autoFire = ov.autoFire;
-        if (ov.aimOn) AimTick(mem, cfg, sw, sh);
+        if (ov.aimOn) AimTick(mem, cfg, sw, sh, players, vm, localTeam);
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
     }
 

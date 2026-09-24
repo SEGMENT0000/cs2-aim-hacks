@@ -114,7 +114,8 @@ inline void AimDefaults(AimConfig& cfg) {
     // autoFire + fireMode left as-is: reset tunes, never re-arms.
 }
 
-inline void AimTick(Memory& mem, const AimConfig& cfg, int sw, int sh) {
+inline void AimTick(Memory& mem, const AimConfig& cfg, int sw, int sh,
+                    const std::vector<Player>& players, const ViewMatrix& vm, int localTeam) {
     // Only aim when CS2 is the focused window — never drag the cursor
     // when she's tabbed out or in menus.
     HWND fg = GetForegroundWindow();
@@ -127,9 +128,6 @@ inline void AimTick(Memory& mem, const AimConfig& cfg, int sw, int sh) {
     if (cfg.fireMode && !(GetAsyncKeyState(VK_LBUTTON) & 0x8000)) return;
 
     float cx = sw * 0.5f, cy = sh * 0.5f;
-    ViewMatrix vm = mem.Read<ViewMatrix>(mem.clientBase + sdk::dwViewMatrix);
-    int localTeam = 0;
-    auto players = GetPlayers(mem, localTeam);
     if (players.empty()) return;
 
     float bestDist = (float)cfg.fovPx;
@@ -208,4 +206,13 @@ inline void AimTick(Memory& mem, const AimConfig& cfg, int sw, int sh) {
             lastShot = GetTickCount();
         }
     }
+}
+
+// Compat wrapper: fetches once, forwards. Prefer the vector overload
+// from the main loop so menu + aim share a single scan per frame.
+inline void AimTick(Memory& mem, const AimConfig& cfg, int sw, int sh) {
+    ViewMatrix vm = mem.Read<ViewMatrix>(mem.clientBase + sdk::dwViewMatrix);
+    int localTeam = 0;
+    auto players = GetPlayers(mem, localTeam);
+    AimTick(mem, cfg, sw, sh, players, vm, localTeam);
 }
