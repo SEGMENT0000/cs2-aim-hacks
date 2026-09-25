@@ -32,6 +32,7 @@
     <ClInclude Include="cheat\memory.h" />
     <ClInclude Include="cheat\sdk.h" />
     <ClInclude Include="cheat\offsets.h" />
+    <ClInclude Include="cheat\scan.h" />
     <ClInclude Include="cheat\aim.h" />
     <ClInclude Include="cheat\overlay.h" />
   </ItemGroup>

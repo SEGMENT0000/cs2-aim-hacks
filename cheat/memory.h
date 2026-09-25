@@ -26,8 +26,7 @@ public:
         return hProcess != nullptr;
     }
 
-    uintptr_t GetModuleBase(const std::wstring& modName) {
-        MODULEENTRY32W me{ sizeof(me) };
+    uintptr_t GetModuleBase(const std::wstring& modName) {        MODULEENTRY32W me{ sizeof(me) };
         HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid);
         if (snap == INVALID_HANDLE_VALUE) return 0;
         uintptr_t base = 0;
@@ -38,6 +37,20 @@ public:
         }
         CloseHandle(snap);
         return base;
+    }
+
+    uint32_t GetModuleSize(const std::wstring& modName) {
+        MODULEENTRY32W me{ sizeof(me) };
+        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid);
+        if (snap == INVALID_HANDLE_VALUE) return 0;
+        uint32_t size = 0;
+        if (Module32FirstW(snap, &me)) {
+            do {
+                if (modName == me.szModule) { size = me.modBaseSize; break; }
+            } while (Module32NextW(snap, &me));
+        }
+        CloseHandle(snap);
+        return size;
     }
 
     template<typename T>

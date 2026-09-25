@@ -2,19 +2,20 @@
 #include <cstdint>
 #include <cstdio>
 #include "offsets.h"
+#include "scan.h"
 
-// Offsets: runtime-loaded from cs2-dumper output every launch.
+// Offsets: self-scanned from client.dll's own code every launch.
 // Hardcoded numbers below are FALLBACKS (last known good) so the exe
-// still runs even if the json files are missing. Fresh values from
-// output/offsets.json + output/client_dll.json overwrite these at startup.
+// still runs even if every pattern misses. Fresh values from the live
+// scan overwrite these at startup. output/*.json fills gaps if present.
 namespace sdk {
-    // client.dll offsets (fallback, refreshed at startup from offsets.json)
-    inline uintptr_t dwEntityList            = 40964168;  // 0x2711048
-    inline uintptr_t dwLocalPlayerPawn       = 39175592;  // 0x255C5A8
-    inline uintptr_t dwLocalPlayerController = 39007448;  // 0x25334D8
-    inline uintptr_t dwViewMatrix            = 39196912;  // 0x25618F0
-    inline uintptr_t dwViewAngles            = 39264536;  // 0x2572118
-    inline uintptr_t dwCSGOInput             = 39262864;  // 0x2571A90
+    // client.dll offsets (fallbacks = live values 2026-09-25, scan refreshes at startup)
+    inline uintptr_t dwEntityList            = 0x27130E8;
+    inline uintptr_t dwLocalPlayerPawn       = 0x255E658;
+    inline uintptr_t dwLocalPlayerController = 0x2535598;
+    inline uintptr_t dwViewMatrix            = 0x25639A0;
+    inline uintptr_t dwViewAngles            = 0x25741C8;
+    inline uintptr_t dwCSGOInput             = 0x2573B40;
 
     // CCSPlayerController fields (fallback, refreshed from client_dll.json)
     inline uintptr_t m_hPlayerPawn           = 2348;
@@ -39,6 +40,29 @@ namespace sdk {
     // chunk = entityList + 8*(index>>9) + 0x10 ; slot = chunk + 0x70*(index&0x1FF)
     inline uintptr_t ENT_IDENTITY_SIZE       = 0x70;
     inline uintptr_t ENT_SLOTS_PER_CHUNK     = 512;
+
+    // Self-scan: finds fresh offsets inside client.dll at startup.
+    // Call with attached Memory after clientBase is set. Anything the
+    // scan misses keeps its fallback (or json override below).
+    template<typename TMem>
+    inline int ApplyScan(TMem& mem, uint32_t clientSize) {
+        scan::Result r = scan::ScanClient(mem, mem.clientBase, clientSize);
+        int n = 0;
+        auto grab = [&](uintptr_t& dst, uintptr_t fresh, const char* name) {
+            if (fresh && fresh != dst) {
+                printf("[off] %-22s 0x%llX -> 0x%llX\n",
+                       name, (unsigned long long)dst, (unsigned long long)fresh);
+                dst = fresh; n++;
+            }
+        };
+        grab(dwEntityList, r.entityList, "dwEntityList");
+        grab(dwLocalPlayerPawn, r.localPawn, "dwLocalPlayerPawn");
+        grab(dwLocalPlayerController, r.localController, "dwLocalPlayerController");
+        grab(dwViewMatrix, r.viewMatrix, "dwViewMatrix");
+        grab(dwViewAngles, r.viewAngles, "dwViewAngles");
+        grab(dwCSGOInput, r.csgoInput, "dwCSGOInput");
+        return n;
+    }
 
     // Reads dumper json next to the project/exe and overwrites the
     // fallbacks above. Returns number of values refreshed.

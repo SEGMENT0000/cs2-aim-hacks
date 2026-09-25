@@ -7,15 +7,19 @@
 #include <cstdio>
 
 int main() {
+    setvbuf(stdout, nullptr, _IONBF, 0); // live log, no buffering
     Memory mem;
     if (!mem.Attach(L"cs2.exe")) { printf("start CS2 first\n"); return 1; }
     mem.clientBase = mem.GetModuleBase(L"client.dll");
     if (!mem.clientBase) { printf("client.dll not found\n"); return 1; }
     printf("attached. client=0x%llX\n", (unsigned long long)mem.clientBase);
 
-    // Auto-offsets: refresh from cs2-dumper json every launch.
-    // After a CS2 patch just re-run cs2-dumper.exe once, relaunch this.
-    sdk::LoadFromDumper(true);
+    // Self-updating offsets: scan client.dll's own code for fresh
+    // addresses every launch. Single exe, nothing else needed.
+    uint32_t clientSize = mem.GetModuleSize(L"client.dll");
+    sdk::LoadFromDumper(false); // optional: output/*.json fills what it can
+    int fresh = sdk::ApplyScan(mem, clientSize); // live scan wins
+    printf("[off] scan fresh %d value(s)\n", fresh);
 
     int sw = GetSystemMetrics(SM_CXSCREEN);
     int sh = GetSystemMetrics(SM_CYSCREEN);

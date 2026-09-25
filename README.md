@@ -32,15 +32,12 @@
 
 ## WHEN CS2 UPDATES (new offsets)
 Symptoms: menu opens but `eyes: 0` forever, or attach prints garbage.
-The exe now auto-loads offsets every launch — no rebuild needed:
-1. With CS2 running (main menu is enough), run `cs2-dumper.exe`.
-   It refreshes `output/offsets.json` + `output/client_dll.json`.
-2. Relaunch `aim.exe`. Watch the console: `[off]`
-   lines show each value picked up, `refreshed N value(s)` at the end.
-3. If a json is missing, the exe tries running `cs2-dumper.exe`
-   itself once, then falls back to last-known numbers so it never
-   dies outright. If eyes still 0, paste me the new
-   `offsets.json` + what `cs2-dumper.log` says and I rebind it for you.
+The exe scans client.dll's own code every launch and finds fresh
+offsets by itself — no dumper, no json, no rebuild. Just relaunch
+`aim.exe` and watch the console: `[scan] 6/6 fresh`.
+`cs2-dumper.exe` is only the emergency tool: if `eyes:` stays 0 after
+a big patch, run it once with CS2 open, paste me the fresh
+`offsets.json` + what `cs2-dumper.log` says, and I rebind it for you.
 
 ## TUNE IT
 - Reach small + glide high + snap low = innocent. Reverse = blatant.
