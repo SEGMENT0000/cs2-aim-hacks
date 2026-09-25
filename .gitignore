@@ -28,3 +28,6 @@ cs2-dumper.log
 .vs/
 Desktop.ini
 Thumbs.db
+
+# ImGui runtime state (regenerates every launch)
+imgui.ini
