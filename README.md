@@ -14,7 +14,7 @@
 
 ## RUN
 1. Start CS2, join a match.
-2. Right-click `x64/Release/aim.exe` → **Run as administrator**.
+2. Right-click `aim.exe` → **Run as administrator**.
 3. Right-Ctrl for menu. F7 aim ON. Point near an enemy — it pulls.
 4. Menu `eyes:` line shows what the cheat sees:
    - green `N visible` = locking. orange `0 visible` = look AT an enemy.
@@ -26,24 +26,20 @@
    ```
    "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" aim.vcxproj /p:Configuration=Release /p:Platform=x64
    ```
-   (If VS installed elsewhere, find your own `MSBuild.exe` — same command.)
-3. Output: `x64/Release/aim.exe`. Close the running aim first
+    (If VS installed elsewhere, find your own `MSBuild.exe` — same command.)
+3. Output: `aim.exe` in this folder. Close the running aim first
    (Task Manager) or Windows locks the file and the build fails.
 
 ## WHEN CS2 UPDATES (new offsets)
 Symptoms: menu opens but `eyes: 0` forever, or attach prints garbage.
+The exe now auto-loads offsets every launch — no rebuild needed:
 1. With CS2 running (main menu is enough), run `cs2-dumper.exe`.
    It refreshes `output/offsets.json` + `output/client_dll.json`.
-2. Open `output/offsets.json` → copy fresh numbers into `cheat/sdk.h`:
-   `dwEntityList`, `dwLocalPlayerPawn`, `dwViewMatrix`
-   (the `// 0x...` comments show the format).
-3. Open `output/client_dll.json` → `client.dll` → `classes`:
-   - `C_BaseEntity`: `m_iHealth`, `m_iTeamNum` → `sdk.h`
-   - `C_BaseEntity`: `m_pGameSceneNode` → `sdk.h`
-   - `CGameSceneNode`: `m_vecAbsOrigin`, `m_bDormant` → `sdk.h`
-   - `C_CSPlayerPawn`: `m_entitySpottedState` → `sdk.h`
-   - `CCSPlayerController`: `m_hPlayerPawn` → `aim.h` (the `2348` replacement)
-4. Rebuild (step above). Done. If eyes still 0, paste me the new
+2. Relaunch `aim.exe`. Watch the console: `[off]`
+   lines show each value picked up, `refreshed N value(s)` at the end.
+3. If a json is missing, the exe tries running `cs2-dumper.exe`
+   itself once, then falls back to last-known numbers so it never
+   dies outright. If eyes still 0, paste me the new
    `offsets.json` + what `cs2-dumper.log` says and I rebind it for you.
 
 ## TUNE IT

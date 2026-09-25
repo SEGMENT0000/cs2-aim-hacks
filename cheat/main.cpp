@@ -13,6 +13,10 @@ int main() {
     if (!mem.clientBase) { printf("client.dll not found\n"); return 1; }
     printf("attached. client=0x%llX\n", (unsigned long long)mem.clientBase);
 
+    // Auto-offsets: refresh from cs2-dumper json every launch.
+    // After a CS2 patch just re-run cs2-dumper.exe once, relaunch this.
+    sdk::LoadFromDumper(true);
+
     int sw = GetSystemMetrics(SM_CXSCREEN);
     int sh = GetSystemMetrics(SM_CYSCREEN);
 

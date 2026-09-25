@@ -30,9 +30,7 @@
 
 ## 4. After every CS2 patch
 1. Run `cs2-dumper.exe` again (it refreshes `output/`).
-2. Open `output/offsets.json`, copy fresh values into `cheat/sdk.h`:
-   `dwEntityList`, `dwLocalPlayerPawn`, `dwViewMatrix`.
-3. Rebuild Release x64. Done.
+2. Relaunch `aim.exe` — offsets auto-load, no rebuild needed.
 
 ## 5. If aim misses / reads wrong
 - Health or team wrong: schema shifted — open `output/client_dll.json`,

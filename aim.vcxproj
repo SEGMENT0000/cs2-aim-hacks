@@ -17,6 +17,8 @@
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
+    <OutDir>$(ProjectDir)</OutDir>
+    <IntDir>$(ProjectDir)x64\$(Configuration)\$(Platform)\</IntDir>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ItemGroup>
@@ -29,6 +31,7 @@
     <ClCompile Include="imgui\backends\imgui_impl_dx11.cpp" />
     <ClInclude Include="cheat\memory.h" />
     <ClInclude Include="cheat\sdk.h" />
+    <ClInclude Include="cheat\offsets.h" />
     <ClInclude Include="cheat\aim.h" />
     <ClInclude Include="cheat\overlay.h" />
   </ItemGroup>
@@ -40,11 +43,14 @@
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>false</SDLCheck>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <AdditionalDependencies>d3d11.lib;dwmapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
-      <OutputFile>$(ProjectDir)x64\Release\aim.exe</OutputFile>
+      <OutputFile>$(OutDir)aim.exe</OutputFile>
+      <ProgramDatabaseFile>$(IntDir)aim.pdb</ProgramDatabaseFile>
+      <LinkIncremental>false</LinkIncremental>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
