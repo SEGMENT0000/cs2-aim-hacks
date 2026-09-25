@@ -35,9 +35,9 @@ Symptoms: menu opens but `eyes: 0` forever, or attach prints garbage.
 The exe scans client.dll's own code every launch and finds fresh
 offsets by itself — no dumper, no json, no rebuild. Just relaunch
 `aim.exe` and watch the console: `[scan] 6/6 fresh`.
-`cs2-dumper.exe` is only the emergency tool: if `eyes:` stays 0 after
-a big patch, run it once with CS2 open, paste me the fresh
-`offsets.json` + what `cs2-dumper.log` says, and I rebind it for you.
+Emergency only: if `eyes:` stays 0 after a big patch, grab
+`cs2-dumper` from https://github.com/a2x/cs2-dumper, run it once
+with CS2 open, paste me the fresh `offsets.json`, and I rebind it.
 
 ## TUNE IT
 - Reach small + glide high + snap low = innocent. Reverse = blatant.

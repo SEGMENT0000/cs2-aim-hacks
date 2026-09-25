@@ -20,8 +20,7 @@ output/
 # imgui/
 
 # Dumper binary (re-download from https://github.com/a2x/cs2-dumper if needed)
-# NOTE: keep cs2-dumper.exe pushed ONLY if you want one-click setup.
-# cs2-dumper.exe
+cs2-dumper.exe
 cs2-dumper.log
 
 # OS / editor junk
