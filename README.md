@@ -1,4 +1,4 @@
-# RHYS AIM — README (for my girl)
+#  AIM
 
 ## KEYS (only 3, work anywhere)
 - **Right-Ctrl** = show/hide menu
